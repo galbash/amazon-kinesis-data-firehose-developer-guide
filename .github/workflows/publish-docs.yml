@@ -1,0 +1,20 @@
+name: Publish docs
+
+on:
+  workflow_dispatch:
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy doc_source to docs host
+        env:
+          DOCS_DEPLOY_SSH_KEY: ${{ secrets.DOCS_DEPLOY_SSH_KEY }}
+          DOCS_HOST: 32.195.199.235
+          DOCS_PORT: 22
+          DOCS_USER: deploy
+        run: |
+          umask 077
+          printf '%s\n' "$DOCS_DEPLOY_SSH_KEY" > "$RUNNER_TEMP/docskey"
+          rsync -az --delete -e "ssh -i $RUNNER_TEMP/docskey -p $DOCS_PORT -o StrictHostKeyChecking=accept-new" doc_source/ "$DOCS_USER@$DOCS_HOST:releases/firehose-docs/"
